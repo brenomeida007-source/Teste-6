@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acesso Restrito - Nível Extremo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      height: 100vh;
+      width: 100vw;
+      background: linear-gradient(135deg, #090d16, #111827);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Janela Principal */
+    .popup {
+      position: absolute;
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      width: 310px;
+      text-align: center;
+      transition: all 0.15s ease-out;
+      z-index: 1000;
+      border: 2px solid #6366f1;
+    }
+
+    /* Pop-ups Falsos (Distração) */
+    .popup-falso {
+      position: absolute;
+      background: #ef4444;
+      color: white;
+      padding: 12px;
+      border-radius: 10px;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+      width: 200px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: bold;
+      z-index: 500;
+      pointer-events: none;
+      animation: popIn 0.2s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .popup h3 {
+      margin: 0 0 10px 0;
+      color: #1e1b4b;
+      font-size: 18px;
+    }
+
+    .popup p {
+      margin: 0 0 15px 0;
+      color: #475569;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .instrucao {
+      font-size: 11px;
+      color: #dc2626;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    button {
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      flex: 1;
+      transition: transform 0.1s ease;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    .btn-acao { background-color: #4f46e5; color: white; }
+    .btn-sim { background-color: #16a34a; color: white; }
+    .btn-nao { background-color: #dc2626; color: white; }
+  </style>
+</head>
+<body>
+
+<div class="popup" id="janela">
+  <h3 id="titulo">🔒 Nível de Segurança Extremo</h3>
+  <p id="mensagem">Iniciando protocolo de validação...</p>
+  <div class="instrucao">Atenção: Requer DUPLO CLIQUE!</div>
+  <div class="btn-group" id="botoes">
+    <button class="btn-acao" id="btnPrincipal" ondblclick="proximoPasso()">Avançar (2x)</button>
+  </div>
+</div>
+
+<script>
+  let etapa = 0;
+  let respostaCorreta = "SIM";
+
+  const mensagens = [
+    "Iniciando protocolo de validação...",
+    "Nível 1: Dê dois toques rápidos para avançar!",
+    "Nível 2: Desvie dos alertas e clique duas vezes!",
+    "Nível 3: Achou que um clique bastava?",
+    "Nível 4: A tela está ficando poluída...",
+    "Nível 5: Metade do caminho superada!",
+    "Nível 6: Mantenha o foco no duplo toque!",
+    "Nível 7: O botão está tentando se esquivar!",
+    "Nível 8: Faltam poucos passos!",
+    "Nível 9: Última trava antes da confirmação final!"
+  ];
+
+  const alertasFalsos = [
+    "⚠️ Erro no Sistema!",
+    "⛔ Acesso Negado!",
+    "🔄 Recalibrando...",
+    "❌ Falha de Conexão!",
+    "⚠️ Alerta de Memória!",
+    "🔥 Spam Detectado!"
+  ];
+
+  function moverJanela() {
+    const card = document.getElementById("janela");
+    const larguraMax = window.innerWidth - card.offsetWidth - 30;
+    const alturaMax = window.innerHeight - card.offsetHeight - 30;
+
+    const posX = Math.max(15, Math.floor(Math.random() * larguraMax));
+    const posY = Math.max(15, Math.floor(Math.random() * alturaMax));
+
+    card.style.left = `${posX}px`;
+    card.style.top = `${posY}px`;
+  }
+
+  function criarPopUpFalso() {
+    const elemento = document.createElement("div");
+    elemento.className = "popup-falso";
+    elemento.innerText = alertasFalsos[Math.floor(Math.random() * alertasFalsos.length)];
+
+    const larguraMax = window.innerWidth - 220;
+    const alturaMax = window.innerHeight - 60;
+
+    elemento.style.left = `${Math.max(10, Math.floor(Math.random() * larguraMax))}px`;
+    elemento.style.top = `${Math.max(10, Math.floor(Math.random() * alturaMax))}px`;
+
+    document.body.appendChild(elemento);
+  }
+
+  function proximoPasso() {
+    if (etapa < mensagens.length - 1) {
+      etapa++;
+      document.getElementById("titulo").innerText = `Fase ${etapa} de 10`;
+      document.getElementById("mensagem").innerText = mensagens[etapa];
+      
+      // Gera pop-up de distração a cada nível
+      criarPopUpFalso();
+      moverJanela();
+    } else {
+      mostrarDesafioFinal();
+    }
+  }
+
+  function mostrarDesafioFinal() {
+    moverJanela();
+    criarPopUpFalso();
+    
+    document.getElementById("titulo").innerText = "🔒 Verificação Final";
+    document.getElementById("mensagem").innerText = "Selecione a opção correta com DUPLO CLIQUE para sair do loop:";
+
+    const containerBotoes = document.getElementById("botoes");
+    containerBotoes.innerHTML = "";
+
+    const inverterOrdem = Math.random() < 0.5;
+    respostaCorreta = Math.random() < 0.5 ? "SIM" : "NAO";
+
+    const btn1 = document.createElement("button");
+    const btn2 = document.createElement("button");
+
+    if (!inverterOrdem) {
+      configurarBotao(btn1, "SIM", "btn-sim");
+      configurarBotao(btn2, "NÃO", "btn-nao");
+    } else {
+      configurarBotao(btn1, "NÃO", "btn-nao");
+      configurarBotao(btn2, "SIM", "btn-sim");
+    }
+
+    containerBotoes.appendChild(btn1);
+    containerBotoes.appendChild(btn2);
+  }
+
+  function configurarBotao(btn, texto, classe) {
+    btn.innerText = texto + " (2x)";
+    btn.className = classe;
+    // Exige duplo clique também na resposta final
+    btn.ondblclick = () => checarResposta(texto === "SIM" ? "SIM" : "NAO");
+  }
+
+  function checarResposta(escolha) {
+    if (escolha === respostaCorreta) {
+      // Limpa pop-ups falsos da tela
+      document.querySelectorAll('.popup-falso').forEach(el => el.remove());
+
+      document.getElementById("titulo").innerText = "🎉 Desafio Concluído!";
+      document.getElementById("mensagem").innerText = "Você superou todas as travas e saiu do loop!";
+      document.getElementById("botoes").innerHTML = "";
+      
+      const card = document.getElementById("janela");
+      card.style.top = "50%";
+      card.style.left = "50%";
+      card.style.transform = "translate(-50%, -50%)";
+    } else {
+      // Reinicia o progresso em caso de erro na resposta
+      etapa = 0;
+      document.getElementById("titulo").innerText = "❌ Resposta Incorreta!";
+      document.getElementById("mensagem").innerText = "O circuito resetou! Voltando para a Fase 1...";
+      
+      const containerBotoes = document.getElementById("botoes");
+      containerBotoes.innerHTML = `<button class="btn-acao" ondblclick="proximoPasso()">Reiniciar (2x)</button>`;
+      
+      moverJanela();
+    }
+  }
+
+  window.onload = moverJanela;
+</script>
+
+</body>
+</html>
